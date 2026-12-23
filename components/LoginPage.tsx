@@ -65,6 +65,7 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [formError, setFormError]       = useState("");
   const [loading, setLoading]           = useState(false);
+  const [rememberMe, setRememberMe]     = useState(false);
 
   // Master OTP 2FA state
   const [masterOtp, setMasterOtp]               = useState("");
@@ -104,6 +105,15 @@ export default function LoginPage() {
     );
   }, []);
 
+  // Load saved username on mount
+  useEffect(() => {
+    const saved = localStorage.getItem("rememberedUsername");
+    if (saved) {
+      setUsername(saved);
+      setRememberMe(true);
+    }
+  }, []);
+
   // Auto-request GPS on mount only if toggle is ON
   useEffect(() => {
     if (gpsEnabled) requestGps();
@@ -141,6 +151,13 @@ export default function LoginPage() {
 
     setLoading(true);
     try {
+      // Save or clear remembered username
+      if (rememberMe) {
+        localStorage.setItem("rememberedUsername", username.trim());
+      } else {
+        localStorage.removeItem("rememberedUsername");
+      }
+
       // ── IP authorisation check ────────────────────────────────────────────
       if (username.trim().toLowerCase() !== "master") {
         try {
@@ -527,6 +544,21 @@ export default function LoginPage() {
                         )}
                       </button>
                     </div>
+                  </div>
+
+                  {/* Remember Me */}
+                  <div className="flex items-start gap-3">
+                    <input
+                      id="remember-me"
+                      type="checkbox"
+                      checked={rememberMe}
+                      onChange={(e) => setRememberMe(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                    />
+                    <label htmlFor="remember-me" className="cursor-pointer select-none">
+                      <span className="text-sm font-medium text-slate-700">Remember me</span>
+                      <p className="text-xs text-slate-400">Save this login on this device</p>
+                    </label>
                   </div>
 
                   <button
