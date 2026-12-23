@@ -105,12 +105,16 @@ export default function LoginPage() {
     );
   }, []);
 
-  // Load saved username on mount
+  // Load saved credentials on mount
   useEffect(() => {
-    const saved = localStorage.getItem("rememberedUsername");
-    if (saved) {
-      setUsername(saved);
+    const savedUsername = localStorage.getItem("rememberedUsername");
+    const savedPassword = localStorage.getItem("rememberedPassword");
+    if (savedUsername) {
+      setUsername(savedUsername);
       setRememberMe(true);
+    }
+    if (savedPassword) {
+      setPassword(savedPassword);
     }
   }, []);
 
@@ -151,11 +155,13 @@ export default function LoginPage() {
 
     setLoading(true);
     try {
-      // Save or clear remembered username
+      // Save or clear remembered credentials
       if (rememberMe) {
         localStorage.setItem("rememberedUsername", username.trim());
+        localStorage.setItem("rememberedPassword", password);
       } else {
         localStorage.removeItem("rememberedUsername");
+        localStorage.removeItem("rememberedPassword");
       }
 
       // ── IP authorisation check ────────────────────────────────────────────
